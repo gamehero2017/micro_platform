@@ -1,0 +1,31 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.micro_platform</groupId>
+        <artifactId>micro_platform</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>common</artifactId>
+    <packaging>pom</packaging>
+
+    <name>common</name>
+    <url>http://maven.apache.org</url>
+    <modules>
+        <module>common_core</module>
+        <module>common_datasource</module>
+        <module>common_excel</module>
+        <module>common_feign</module>
+        <module>common_log</module>
+        <module>common_mybatis</module>
+        <module>common_oss</module>
+        <module>common_seata</module>
+        <module>common_security</module>
+        <module>common_swagger</module>
+        <module>common_websocket</module>
+        <module>common_xss</module>
+    </modules>
+
+
+</project>

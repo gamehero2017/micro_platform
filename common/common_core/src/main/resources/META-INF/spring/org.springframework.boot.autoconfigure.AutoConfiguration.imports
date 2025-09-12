@@ -1,0 +1,5 @@
+com.micro_platform.common.core.config.JacksonConfiguration
+com.micro_platform.common.core.config.RedisTemplateConfiguration
+com.micro_platform.common.core.config.RestTemplateConfiguration
+com.micro_platform.common.core.util.SpringContextHolder
+com.micro_platform.common.core.config.WebMvcConfiguration

@@ -1,0 +1,6 @@
+com.micro_platform.admin.api.feign.RemoteClientDetailsService
+com.micro_platform.admin.api.feign.RemoteDictService
+com.micro_platform.admin.api.feign.RemoteLogService
+com.micro_platform.admin.api.feign.RemoteParamService
+com.micro_platform.admin.api.feign.RemoteTokenService
+com.micro_platform.admin.api.feign.RemoteUserService

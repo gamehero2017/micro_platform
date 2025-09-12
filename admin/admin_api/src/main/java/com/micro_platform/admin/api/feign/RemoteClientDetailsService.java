@@ -1,0 +1,26 @@
+package com.micro_platform.admin.api.feign;
+
+import com.micro_platform.admin.api.entity.sys.SysOauthClientDetails;
+import com.micro_platform.common.core.constant.ServiceNameConstants;
+import com.micro_platform.common.core.util.R;
+import com.micro_platform.common.feign.annotation.NoToken;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+/**
+ * 远程客户端详情服务接口
+ */
+@FeignClient(contextId = "remoteClientDetailsService", value = ServiceNameConstants.ADMIN_SERVICE)
+public interface RemoteClientDetailsService {
+
+	/**
+	 * 通过clientId 查询客户端信息 (未登录，需要无token 内部调用)
+	 * @param clientId 用户名
+	 * @return R
+	 */
+	@NoToken
+	@GetMapping("/client/getClientDetailsById/{clientId}")
+	R<SysOauthClientDetails> getClientDetailsById(@PathVariable("clientId") String clientId);
+
+}

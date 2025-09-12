@@ -1,0 +1,7 @@
+# swagger 配置
+swagger:
+  enabled: true
+  title: Micro Platform Swagger API
+  gateway: http://127.0.0.1:9999
+  token-url: ${swagger.gateway}/auth/oauth2/token
+  scope: server

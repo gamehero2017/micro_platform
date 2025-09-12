@@ -1,0 +1,3 @@
+com.micro_platform.common.feign.MicroFeignAutoConfiguration
+com.micro_platform.common.feign.sentinel.SentinelAutoConfiguration
+com.micro_platform.common.feign.sentinel.handle.GlobalBizExceptionHandler

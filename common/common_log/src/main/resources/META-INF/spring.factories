@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+    com.micro_platform.common.log.init.ApplicationLoggerInitializer
