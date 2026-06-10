@@ -17,6 +17,7 @@ public final class FormIdentityLoginConfigurer
 		http.formLogin(formLogin -> {
 			formLogin.loginPage("/token/login");
 			formLogin.loginProcessingUrl("/oauth2/form");
+//            formLogin.successForwardUrl("/oauth2/confirm_access");
 			formLogin.failureHandler(new FormAuthenticationFailureHandler());
 
 		})

@@ -23,6 +23,7 @@ import org.springframework.security.oauth2.server.authorization.settings.TokenSe
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.Objects;
 
 /**
  * 查询客户端相关信息实现类，支持Redis缓存
@@ -75,7 +76,7 @@ public class MicroRemoteRegisteredClientRepository implements RegisteredClientRe
 	 */
 	@Override
 	@SneakyThrows
-	@Cacheable(value = CacheConstants.CLIENT_DETAILS_KEY, key = "#clientId", unless = "#result == null")
+	@Cacheable(value = CacheConstants.CLIENT_DETAILS_KEY, key = "#clientId",unless = "#result == null")
 	public RegisteredClient findByClientId(String clientId) {
 
 		SysOauthClientDetails clientDetails = RetOps.of(clientDetailsService.getClientDetailsById(clientId))

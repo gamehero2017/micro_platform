@@ -82,7 +82,6 @@ public class MicroTokenEndpoint {
 		modelAndView.addObject("error", error);
 		return modelAndView;
 	}
-
 	/**
 	 * 授权码模式：确认页面
 	 * @param principal 用户主体信息

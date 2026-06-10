@@ -1,6 +1,5 @@
 server:
   port: 8852
-
 spring:
   application:
     name: micro-platform-auth
@@ -16,6 +15,3 @@ spring:
     import:
       - nacos:application-@profiles.active@.yml
       - nacos:${spring.application.name}-@profiles.active@.yml
-
-
-

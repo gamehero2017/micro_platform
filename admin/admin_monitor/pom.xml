@@ -18,6 +18,8 @@
     </properties>
 
     <dependencies>
+
+
         <!--监控服务端-->
         <dependency>
             <groupId>de.codecentric</groupId>

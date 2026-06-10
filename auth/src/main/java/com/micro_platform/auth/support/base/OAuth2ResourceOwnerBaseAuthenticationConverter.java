@@ -53,7 +53,6 @@ public abstract class OAuth2ResourceOwnerBaseAuthenticationConverter<T extends O
 	 * 将HttpServletRequest转换为Authentication对象
 	 * @param request HTTP请求对象
 	 * @return 认证信息对象
-	 * @throws OAuth2AuthenticationException 当请求参数不合法或客户端未认证时抛出异常
 	 */
 	@Override
 	public Authentication convert(HttpServletRequest request) {

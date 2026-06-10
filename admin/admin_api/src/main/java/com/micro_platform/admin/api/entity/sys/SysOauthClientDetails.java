@@ -2,6 +2,7 @@ package com.micro_platform.admin.api.entity.sys;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.micro_platform.admin.api.handler.CommaArrayTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -17,9 +18,17 @@ import java.time.LocalDateTime;
 @Data
 @Schema(description = "客户端信息")
 @EqualsAndHashCode(callSuper = true)
+@TableName(value = "sys_oauth_client_details", autoResultMap = true)
 public class SysOauthClientDetails extends Model<SysOauthClientDetails> {
 
 	private static final long serialVersionUID = 1L;
+
+//    public String[] getAuthorizedGrantTypes(){
+//        if(StrUtil.isNotBlank(this.authorizedGrantTypes)){
+//            return this.authorizedGrantTypes.split(",");
+//        }
+//        return new String[0];
+//    }
 
 	@TableId(value = "id", type = IdType.ASSIGN_ID)
 	@Schema(description = "id")
@@ -55,6 +64,7 @@ public class SysOauthClientDetails extends Model<SysOauthClientDetails> {
 	/**
 	 * 授权方式[A,B,C]
 	 */
+	@TableField(typeHandler = CommaArrayTypeHandler.class)
 	@Schema(description = "授权方式")
 	private String[] authorizedGrantTypes;
 

@@ -1,9 +1,12 @@
 package com.micro_platform.common.swagger.support;
 
+import jakarta.annotation.PostConstruct;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -11,6 +14,7 @@ import java.util.Map;
  * Swagger配置属性类
  *
  */
+@Slf4j
 @Data
 @ConfigurationProperties("swagger")
 public class SwaggerProperties {
@@ -63,6 +67,11 @@ public class SwaggerProperties {
 	/**
 	 * 服务转发配置
 	 */
-	private Map<String, String> services;
+	private Map<String, String> services = new LinkedHashMap<>();
+
+	@PostConstruct
+	public void logServicesBinding() {
+		log.info("Swagger services binding result: {}", services);
+	}
 
 }
