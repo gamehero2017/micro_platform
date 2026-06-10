@@ -146,6 +146,72 @@ Full admin capabilities based on RBAC:
 
 ---
 
+## Nacos Configuration
+
+A **dev** environment Nacos config export is included at the project root:
+
+```
+nacos_config_export_20260610163921.zip
+```
+
+### Import Steps
+
+1. Start Nacos and open the console (default `http://<nacos-host>:8848/nacos`).
+2. Go to **Configuration Management → Configuration List** (use the `public` namespace).
+3. Click **Import Configuration** and select `nacos_config_export_20260610163921.zip` from the project root.
+4. Confirm the Group is `DEFAULT_GROUP`, then complete the import.
+5. Update Redis, MySQL, and other connection settings to match your local environment (the export contains development sample values).
+
+### Configuration Files
+
+| Data ID | Description |
+|---------|-------------|
+| `application-dev.yml` | Shared global config: Jasypt encryption, Redis, Sentinel, OpenFeign, MyBatis-Plus, Swagger, service route prefix mapping |
+| `micro-platform-gateway-dev.yml` | Gateway routes: auth, admin, monitor, demo, and OpenAPI doc aggregation |
+| `micro-platform-auth-dev.yml` | Auth service: Freemarker templates, password AES key, OAuth client whitelist |
+| `micro-platform-admin-biz-dev.yml` | Admin business service: dynamic data source (MySQL), local/MinIO file storage |
+| `micro-platform-admin-monitor-dev.yml` | Monitoring center: Spring Boot Admin login credentials |
+| `micro-platform-quartz-dev.yml` | Standalone data source for Quartz scheduled jobs |
+| `micro-platform-demo-dev.yml` | Demo sample service config (optional extension module) |
+
+> Each service's `application.yml` references these configs via `spring.config.import`, following the naming convention `{spring.application.name}-dev.yml` plus the shared `application-dev.yml`.
+
+---
+
+## Database Initialization
+
+The project root includes the MySQL **table structure** script required by the framework:
+
+```
+initialDataBase.sql
+```
+
+### Usage
+
+1. Create the database in MySQL (matching the Nacos config, default name `micro_platform`):
+
+```sql
+CREATE DATABASE `micro_platform` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
+
+2. Select the database and execute `initialDataBase.sql` (in DBeaver: **SQL Editor → Open Script → Execute**).
+
+### Tables Included
+
+| Category | Tables | Description |
+|----------|--------|-------------|
+| System | `sys_user`, `sys_role`, `sys_menu`, `sys_dept`, `sys_post`, etc. | Users, roles, menus, departments, posts, and relation tables |
+| System | `sys_dict`, `sys_dict_item`, `sys_public_param` | Dictionaries and public parameters |
+| System | `sys_log`, `sys_file` | Operation logs and file records |
+| Auth | `sys_oauth_client_details` | OAuth2 client configuration |
+| Jobs | `sys_job`, `sys_job_log` | Quartz jobs and execution logs |
+| Jobs | `qrtz_*` | Quartz scheduler built-in tables |
+| Code Gen | `gen_*` | Code generator tables |
+
+> The script contains **DDL only** (CREATE TABLE). Initial data such as OAuth clients and admin accounts must be inserted manually or configured through the admin UI after tables are created.
+
+---
+
 ## Quick Start
 
 ### 1. Clone the Repository
@@ -158,16 +224,8 @@ cd micro_platform
 ### 2. Prepare Infrastructure
 
 1. Start Nacos, MySQL, and Redis.
-2. Create the business database in MySQL and import initialization scripts (scripts are not included in this repository).
-3. Create the following configuration files in Nacos (`dev` environment example):
-
-| Data ID | Description |
-|---------|-------------|
-| `application-dev.yml` | Shared global config (data source, Redis, logging, etc.) |
-| `micro-platform-gateway-dev.yml` | Gateway routing rules |
-| `micro-platform-auth-dev.yml` | Auth service config |
-| `micro-platform-admin-biz-dev.yml` | Admin business service config |
-| `micro-platform-admin-monitor-dev.yml` | Monitoring service config |
+2. Follow [Database Initialization](#database-initialization) to create the `micro_platform` database and execute `initialDataBase.sql`.
+3. Import the [Nacos config export](#nacos-configuration) `nacos_config_export_20260610163921.zip` into Nacos, then adjust Redis / MySQL connection settings for your local environment.
 
 ### 3. Configure Nacos Address (Optional)
 
@@ -274,6 +332,8 @@ mvn spring-javaformat:apply
 ```
 micro_platform/
 ├── pom.xml                 # Parent POM, unified versions & dependency management
+├── initialDataBase.sql     # MySQL table structure initialization script
+├── nacos_config_export_20260610163921.zip   # Nacos dev environment config export
 ├── gateway/                # Gateway service
 ├── auth/                   # Auth service
 │   └── src/main/resources/templates/ftl/   # OAuth login / consent pages
@@ -305,7 +365,8 @@ You are free to use, modify, and distribute this project, provided that you reta
 
 ## Notes
 
-- The config center relies on **Nacos**; local files only contain bootstrap settings such as ports and application names. Manage database, Redis, and other sensitive settings in Nacos.
-- This repository does **not** include database initialization SQL or Docker Compose files — prepare them before deployment.
-- The Nacos address in the `dev` profile of `pom.xml` is an example value; do not use it directly in production.
-- For production deployments, enable Jasypt to encrypt sensitive fields in configuration files.
+- The config center relies on **Nacos**; local `application.yml` files only contain bootstrap settings such as ports and application names. Business configs (Redis, MySQL, etc.) are managed in Nacos — use the root-level `nacos_config_export_20260610163921.zip` for one-click import.
+- Database table structures are in `initialDataBase.sql` at the project root. Create the `micro_platform` database and run this script before deployment; initial business data (admin accounts, OAuth clients, etc.) must be configured separately.
+- This repository does **not** include Docker Compose — infrastructure must be deployed manually.
+- The config export contains development sample passwords (Redis, MySQL, Jasypt, etc.) — **do not use them in production**; update connection settings and enable Jasypt encryption for sensitive fields.
+- The Nacos address in the `dev` profile of `pom.xml` is an example value; update it to your actual address for local development.

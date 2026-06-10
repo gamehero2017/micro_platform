@@ -146,6 +146,72 @@ flowchart LR
 
 ---
 
+## Nacos 配置
+
+项目根目录提供了 **dev** 环境的 Nacos 配置导出包，可直接导入使用：
+
+```
+nacos_config_export_20260610163921.zip
+```
+
+### 导入步骤
+
+1. 启动 Nacos 并登录控制台（默认 `http://<nacos-host>:8848/nacos`）。
+2. 进入 **配置管理 → 配置列表**（命名空间使用 `public` 即可）。
+3. 点击 **导入配置**，选择项目根目录下的 `nacos_config_export_20260610163921.zip`。
+4. 确认 Group 为 `DEFAULT_GROUP`，完成导入。
+5. 根据本地环境修改 Redis、MySQL 等连接地址与密码（导出包内为开发示例值）。
+
+### 配置文件清单
+
+| Data ID | 说明 |
+|---------|------|
+| `application-dev.yml` | 全局公共配置：Jasypt 加解密、Redis、Sentinel、OpenFeign、MyBatis-Plus、Swagger、服务路由前缀映射 |
+| `micro-platform-gateway-dev.yml` | 网关路由：认证中心、Admin、监控、Demo 及 OpenAPI 文档聚合 |
+| `micro-platform-auth-dev.yml` | 认证服务：Freemarker 模板、密码 AES 密钥、OAuth 客户端白名单 |
+| `micro-platform-admin-biz-dev.yml` | 管理业务服务：动态数据源（MySQL）、本地/MinIO 文件存储 |
+| `micro-platform-admin-monitor-dev.yml` | 监控中心：Spring Boot Admin 登录账号 |
+| `micro-platform-quartz-dev.yml` | Quartz 定时任务独立数据源 |
+| `micro-platform-demo-dev.yml` | Demo 示例服务配置（扩展模块，可选） |
+
+> 各服务的 `application.yml` 通过 `spring.config.import` 引用上述配置，命名规则为 `{spring.application.name}-dev.yml` 及共享的 `application-dev.yml`。
+
+---
+
+## 数据库初始化
+
+项目根目录提供了框架所需的 MySQL **表结构** 初始化脚本：
+
+```
+initialDataBase.sql
+```
+
+### 使用步骤
+
+1. 在 MySQL 中创建数据库（与 Nacos 配置一致，默认库名 `micro_platform`）：
+
+```sql
+CREATE DATABASE `micro_platform` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
+
+2. 选中该数据库，执行 `initialDataBase.sql`（DBeaver：**SQL 编辑器 → 打开脚本 → 执行**）。
+
+### 包含的表
+
+| 分类 | 表名 | 说明 |
+|------|------|------|
+| 系统管理 | `sys_user`、`sys_role`、`sys_menu`、`sys_dept`、`sys_post` 等 | 用户、角色、菜单、部门、岗位及关联表 |
+| 系统管理 | `sys_dict`、`sys_dict_item`、`sys_public_param` | 字典与公共参数 |
+| 系统管理 | `sys_log`、`sys_file` | 操作日志与文件记录 |
+| 认证授权 | `sys_oauth_client_details` | OAuth2 客户端配置 |
+| 定时任务 | `sys_job`、`sys_job_log` | Quartz 任务及执行日志 |
+| 定时任务 | `qrtz_*` | Quartz 调度器内置表 |
+| 代码生成 | `gen_*` | 代码生成器相关表 |
+
+> 脚本仅包含 **DDL 建表语句**，不含初始数据。OAuth 客户端、管理员账号等需在表创建后自行插入或通过管理界面配置。
+
+---
+
 ## 快速开始
 
 ### 1. 克隆项目
@@ -158,16 +224,8 @@ cd micro_platform
 ### 2. 准备基础设施
 
 1. 启动 Nacos、MySQL、Redis。
-2. 在 MySQL 中创建业务数据库并导入初始化脚本（脚本需自行准备，仓库内未包含 SQL 文件）。
-3. 在 Nacos 中创建以下配置文件（`dev` 环境示例）：
-
-| Data ID | 说明 |
-|---------|------|
-| `application-dev.yml` | 全局公共配置（数据源、Redis、日志等） |
-| `micro-platform-gateway-dev.yml` | 网关路由规则 |
-| `micro-platform-auth-dev.yml` | 认证服务配置 |
-| `micro-platform-admin-biz-dev.yml` | 管理业务服务配置 |
-| `micro-platform-admin-monitor-dev.yml` | 监控服务配置 |
+2. 按 [数据库初始化](#数据库初始化) 说明创建 `micro_platform` 库并执行 `initialDataBase.sql`。
+3. 将 [Nacos 配置导出包](#nacos-配置) `nacos_config_export_20260610163921.zip` 导入 Nacos，并按本地环境调整 Redis / MySQL 连接信息。
 
 ### 3. 修改 Nacos 地址（可选）
 
@@ -274,6 +332,8 @@ mvn spring-javaformat:apply
 ```
 micro_platform/
 ├── pom.xml                 # 父 POM，统一版本与依赖管理
+├── initialDataBase.sql     # MySQL 表结构初始化脚本
+├── nacos_config_export_20260610163921.zip   # Nacos dev 环境配置导出包
 ├── gateway/                # 网关服务
 ├── auth/                   # 认证服务
 │   └── src/main/resources/templates/ftl/   # OAuth 登录 / 授权页面
@@ -305,7 +365,8 @@ micro_platform/
 
 ## 注意事项
 
-- 配置中心依赖 **Nacos**，本地仅保留端口与应用名等引导配置，数据库、Redis 等敏感信息请在 Nacos 中管理。
-- 仓库内**未包含**数据库初始化 SQL 与 Docker Compose，部署前需自行准备。
-- `pom.xml` 中 dev Profile 的 Nacos 地址为示例值，请勿直接用于生产环境。
-- 生产部署建议启用 Jasypt 对配置文件中的敏感字段进行加密。
+- 配置中心依赖 **Nacos**，本地 `application.yml` 仅保留端口与应用名等引导配置；Redis、MySQL 等业务配置通过 Nacos 管理，可使用根目录 `nacos_config_export_20260610163921.zip` 一键导入。
+- 数据库表结构见根目录 `initialDataBase.sql`，部署前需先创建 `micro_platform` 库并执行该脚本；初始业务数据（管理员账号、OAuth 客户端等）需自行配置。
+- 仓库内**未包含** Docker Compose，基础设施需自行部署。
+- 配置导出包内含开发环境示例密码（Redis、MySQL、Jasypt 等），**请勿直接用于生产环境**；生产部署请修改连接信息并启用 Jasypt 加密敏感字段。
+- `pom.xml` 中 dev Profile 的 Nacos 地址为示例值，本地开发时请修改为实际地址。
