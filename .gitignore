@@ -36,3 +36,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Runtime & Build ###
+logs/
+.flattened-pom.xml
+.mybatis/

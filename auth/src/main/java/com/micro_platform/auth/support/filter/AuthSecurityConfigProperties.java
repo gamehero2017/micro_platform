@@ -31,6 +31,11 @@ public class AuthSecurityConfigProperties {
 	private String encodeKey;
 
 	/**
+	 * 网关解密登录前端密码 IV（需与 encodeKey 不同）
+	 */
+	private String encodeIv;
+
+	/**
 	 * 网关不需要校验验证码的客户端
 	 */
 	private List<String> ignoreClients;

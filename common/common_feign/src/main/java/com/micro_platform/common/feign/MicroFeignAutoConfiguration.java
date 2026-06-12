@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.openfeign.MicroFeignClientsRegistrar;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -51,8 +52,9 @@ public class MicroFeignAutoConfiguration {
 	 * @return MicroFeignInnerRequestInterceptor 内部请求拦截器实例
 	 */
 	@Bean
-	public MicroFeignInnerRequestInterceptor microFeignInnerRequestInterceptor() {
-		return new MicroFeignInnerRequestInterceptor();
+	public MicroFeignInnerRequestInterceptor microFeignInnerRequestInterceptor(
+			@Value("${security.inner.token:}") String innerToken) {
+		return new MicroFeignInnerRequestInterceptor(innerToken);
 	}
 
 }

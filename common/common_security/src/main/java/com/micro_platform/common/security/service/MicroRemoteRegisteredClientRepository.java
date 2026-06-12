@@ -7,6 +7,7 @@ import com.micro_platform.admin.api.feign.RemoteClientDetailsService;
 import com.micro_platform.common.core.constant.CacheConstants;
 import com.micro_platform.common.core.constant.SecurityConstants;
 import com.micro_platform.common.core.util.RetOps;
+import com.micro_platform.common.security.util.OauthClientSecretUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.cache.annotation.Cacheable;
@@ -86,7 +87,7 @@ public class MicroRemoteRegisteredClientRepository implements RegisteredClientRe
 
 		RegisteredClient.Builder builder = RegisteredClient.withId(clientDetails.getClientId())
 			.clientId(clientDetails.getClientId())
-			.clientSecret(SecurityConstants.NOOP + clientDetails.getClientSecret())
+			.clientSecret(OauthClientSecretUtils.toClientSecret(clientDetails.getClientSecret()))
 			.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
 
 		for (String authorizedGrantType : clientDetails.getAuthorizedGrantTypes()) {

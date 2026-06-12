@@ -2,6 +2,7 @@ com.micro_platform.common.security.service.MicroUserDetailsServiceImpl
 com.micro_platform.common.security.service.MicroAppUserDetailsServiceImpl
 com.micro_platform.common.security.service.MicroRedisOAuth2AuthorizationService
 com.micro_platform.common.security.service.MicroRedisOAuth2AuthorizationConsentService
+com.micro_platform.common.security.component.MicroInnerSecurityAutoConfiguration
 com.micro_platform.common.security.component.MicroSecurityInnerAspect
 com.micro_platform.common.security.component.MicroSecurityMessageSourceConfiguration
 com.micro_platform.common.security.service.MicroRemoteRegisteredClientRepository

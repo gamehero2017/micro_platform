@@ -1,11 +1,13 @@
 package com.micro_platform.common.excel;
 
+import cn.hutool.core.util.StrUtil;
 import com.micro_platform.common.core.constant.SecurityConstants;
 import com.micro_platform.common.core.constant.ServiceNameConstants;
 import com.micro_platform.common.core.util.SpringContextHolder;
 import com.micro_platform.common.excel.provider.RemoteDictApiService;
 import com.micro_platform.common.excel.provider.RemoteDictDataProvider;
 import com.pig4cloud.plugin.excel.handler.DictDataProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -28,11 +30,15 @@ public class ExcelAutoConfiguration {
 	 */
 	@Bean
 	@ConditionalOnMissingBean
-	public RemoteDictApiService remoteDictApiService(Optional<RestClient.Builder> restClientBuilderOptional) {
-		RestClient client = restClientBuilderOptional.orElseGet(RestClient::builder)
+	public RemoteDictApiService remoteDictApiService(Optional<RestClient.Builder> restClientBuilderOptional,
+			@Value("${security.inner.token:}") String innerToken) {
+		RestClient.Builder builder = restClientBuilderOptional.orElseGet(RestClient::builder)
 			.baseUrl(getBaseUrl())
-			.defaultHeader(SecurityConstants.FROM, SecurityConstants.FROM_IN)
-			.build();
+			.defaultHeader(SecurityConstants.FROM, SecurityConstants.FROM_IN);
+		if (StrUtil.isNotBlank(innerToken)) {
+			builder.defaultHeader(SecurityConstants.INNER_TOKEN, innerToken);
+		}
+		RestClient client = builder.build();
 		HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(client)).build();
 		return factory.createClient(RemoteDictApiService.class);
 	}

@@ -3,7 +3,7 @@ package com.micro_platform.common.security.util;
 /**
  * 包名称： com.micro_platform.common.security.util
  * 类名称：EncUtil
- * 类描述：TODO
+ * 类描述：AES-GCM 加解密工具
  * 创建人：@author wangwenhao
  * 创建时间：2026-04-16 09:35
  *
@@ -60,7 +60,4 @@ public class EncUtil {
         return new String(plaintext, StandardCharsets.UTF_8);
     }
 
-    public static void main(String[] args) {
-
-    }
 }

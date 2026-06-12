@@ -28,6 +28,11 @@ public interface SecurityConstants {
 	String FROM = "from";
 
 	/**
+	 * 内部调用令牌请求头
+	 */
+	String INNER_TOKEN = "X-Micro-Inner-Token";
+
+	/**
 	 * 默认登录URL
 	 */
 	String OAUTH_TOKEN_URL = "/oauth2/token";

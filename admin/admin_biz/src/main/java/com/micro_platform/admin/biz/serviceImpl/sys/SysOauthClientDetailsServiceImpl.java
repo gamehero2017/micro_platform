@@ -1,5 +1,6 @@
 package com.micro_platform.admin.biz.serviceImpl.sys;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -8,6 +9,7 @@ import com.micro_platform.admin.biz.mapper.sys.SysOauthClientDetailsMapper;
 import com.micro_platform.admin.biz.service.sys.SysOauthClientDetailsService;
 import com.micro_platform.common.core.constant.CacheConstants;
 import com.micro_platform.common.core.util.R;
+import com.micro_platform.common.security.util.OauthClientSecretUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -52,7 +54,17 @@ public class SysOauthClientDetailsServiceImpl extends ServiceImpl<SysOauthClient
 	 * @return 更新后的客户端详情对象
 	 */
 	private SysOauthClientDetails insertOrUpdate(SysOauthClientDetails clientDetails) {
-		// 更新数据库
+		if (clientDetails.getId() != null) {
+			SysOauthClientDetails existing = getById(clientDetails.getId());
+			if (existing != null) {
+				clientDetails.setClientSecret(OauthClientSecretUtils.resolveSecret(existing.getClientSecret(),
+						clientDetails.getClientSecret()));
+			}
+		}
+		else if (StrUtil.isNotBlank(clientDetails.getClientSecret())
+				&& !OauthClientSecretUtils.isEncoded(clientDetails.getClientSecret())) {
+			clientDetails.setClientSecret(OauthClientSecretUtils.encode(clientDetails.getClientSecret()));
+		}
 		saveOrUpdate(clientDetails);
 		return clientDetails;
 	}

@@ -11,6 +11,7 @@ import com.micro_platform.common.core.util.R;
 import com.micro_platform.common.log.annotation.SysLog;
 import com.micro_platform.common.security.annotation.HasPermission;
 import com.micro_platform.common.security.annotation.Inner;
+import com.micro_platform.common.security.util.OauthClientSecretUtils;
 import com.pig4cloud.plugin.excel.annotation.ResponseExcel;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,6 +44,7 @@ public class SysClientController {
 	public R getByClientId(@PathVariable String clientId) {
 		SysOauthClientDetails details = clientDetailsService
 			.getOne(Wrappers.<SysOauthClientDetails>lambdaQuery().eq(SysOauthClientDetails::getClientId, clientId));
+		OauthClientSecretUtils.mask(details);
 		return R.ok(details);
 	}
 
@@ -59,7 +61,9 @@ public class SysClientController {
 					sysOauthClientDetails.getClientId())
 			.like(StrUtil.isNotBlank(sysOauthClientDetails.getClientSecret()), SysOauthClientDetails::getClientSecret,
 					sysOauthClientDetails.getClientSecret());
-		return R.ok(clientDetailsService.page(page, wrapper));
+		Page<SysOauthClientDetails> result = clientDetailsService.page(page, wrapper);
+		result.getRecords().forEach(OauthClientSecretUtils::mask);
+		return R.ok(result);
 	}
 
 	/**
@@ -130,7 +134,9 @@ public class SysClientController {
 	@SysLog("导出excel")
 	@GetMapping("/export")
 	public List<SysOauthClientDetails> exportClients(SysOauthClientDetails sysOauthClientDetails) {
-		return clientDetailsService.list(Wrappers.query(sysOauthClientDetails));
+		List<SysOauthClientDetails> clients = clientDetailsService.list(Wrappers.query(sysOauthClientDetails));
+		clients.forEach(OauthClientSecretUtils::mask);
+		return clients;
 	}
 
 }

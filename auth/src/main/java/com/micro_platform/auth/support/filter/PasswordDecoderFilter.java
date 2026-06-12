@@ -2,10 +2,6 @@ package com.micro_platform.auth.support.filter;
 
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.Mode;
-import cn.hutool.crypto.Padding;
-import cn.hutool.crypto.SecureUtil;
-import cn.hutool.crypto.symmetric.AES;
 import com.micro_platform.common.core.constant.SecurityConstants;
 import com.micro_platform.common.core.servlet.RepeatBodyRequestWrapper;
 import jakarta.servlet.FilterChain;
@@ -16,8 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.util.Map;
 
@@ -31,13 +25,6 @@ public class PasswordDecoderFilter extends OncePerRequestFilter {
 	private final AuthSecurityConfigProperties authSecurityConfigProperties;
 
 	private static final String PASSWORD = "password";
-
-	private static final String KEY_ALGORITHM = "AES";
-
-	static {
-		// 关闭hutool 强制关闭Bouncy Castle库的依赖
-		SecureUtil.disableBouncyCastle();
-	}
 
 	/**
 	 * 过滤器内部处理逻辑，用于处理登录请求中的密码解密
@@ -60,19 +47,13 @@ public class PasswordDecoderFilter extends OncePerRequestFilter {
 		RepeatBodyRequestWrapper requestWrapper = new RepeatBodyRequestWrapper(request);
 		Map<String, String[]> parameterMap = requestWrapper.getParameterMap();
 
-		// 构建前端对应解密AES 因子
-		AES aes = new AES(Mode.CFB, Padding.NoPadding,
-				new SecretKeySpec(authSecurityConfigProperties.getEncodeKey().getBytes(), KEY_ALGORITHM),
-				new IvParameterSpec(authSecurityConfigProperties.getEncodeKey().getBytes()));
-
 		parameterMap.forEach((k, v) -> {
 			String[] values = parameterMap.get(k);
 			if (!PASSWORD.equals(k) || ArrayUtil.isEmpty(values)) {
 				return;
 			}
-
-			// 解密密码
-			String decryptPassword = aes.decryptStr(values[0]);
+			String decryptPassword = PasswordAesDecryptor.decrypt(values[0],
+					authSecurityConfigProperties.getEncodeKey(), authSecurityConfigProperties.getEncodeIv());
 			parameterMap.put(k, new String[] { decryptPassword });
 		});
 		chain.doFilter(requestWrapper, response);

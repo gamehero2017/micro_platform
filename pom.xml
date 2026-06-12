@@ -54,11 +54,9 @@
         <captcha.version>2.2.5</captcha.version>
         <velocity.version>2.4</velocity.version>
         <git.commit.plugin>9.0.1</git.commit.plugin>
-        <swagger.fox.version>3.0.0</swagger.fox.version>
         <velocity.tool.version>3.1</velocity.tool.version>
         <configuration.version>1.10</configuration.version>
         <commons-lang3.version>3.18.0</commons-lang3.version>
-        <spring.checkstyle.plugin>0.0.43</spring.checkstyle.plugin>
         <flatten-maven-plugin.version>1.6.0</flatten-maven-plugin.version>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
     </properties>
